@@ -1,0 +1,41 @@
+{
+  "name": "wa-telegram-linker",
+  "version": "11.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram control panel that links WhatsApp numbers via pairing code (Baileys v7) with Master-Worker multi-server architecture and live command/settings routing.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "index.js",
+  "scripts": {
+    "start": "node --max-old-space-size=384 index.js",
+    "start:boot": "bash start.sh",
+    "unlock": "node scripts/clear-lock.js",
+    "selfcheck": "node scripts/selfcheck.js",
+    "check": "node scripts/syntax-check.js",
+    "test": "node --test test/*.test.js",
+    "cluster:test": "node scripts/cluster-roundtrip.mjs",
+    "verify": "node scripts/syntax-check.js && node --test test/*.test.js && node scripts/cluster-roundtrip.mjs",
+    "verify-c100": "node scripts/verify-c100.mjs",
+    "test42": "node test/link-bootstrap.test.mjs",
+    "verify47": "node scripts/verify-4.7.mjs",
+    "postinstall": "bash scripts/install-tools.sh || true",
+    "tools:install": "bash scripts/install-tools.sh",
+    "tools:check": "bash scripts/install-tools.sh --check"
+  },
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "telegram",
+    "grammy",
+    "pairing-code"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.1",
+    "grammy": "1.48.0",
+    "sharp": "0.35.6",
+    "ws": "^8.23.1"
+  }
+}

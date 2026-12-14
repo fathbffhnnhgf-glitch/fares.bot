@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز النمو — خدمات تفاعل بعملات</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b27; --card2:#1c2333; --border:#2a3245;
+    --gold:#f5b83d; --gold2:#e0a52e; --text:#e8ecf4; --muted:#9aa5b8;
+    --green:#3ecf8e; --red:#ef5b6b; --blue:#5b9df5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:50}
+  .brand{font-size:20px;font-weight:800;color:var(--gold)}
+  .brand small{color:var(--muted);font-weight:400;font-size:12px;display:block}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:none;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+  nav button.active,nav button:hover{color:var(--text);background:var(--card2);border-color:var(--border)}
+  .coin-badge{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1206;font-weight:800;padding:8px 16px;border-radius:20px;display:flex;align-items:center;gap:6px}
+  main{max-width:1100px;margin:0 auto;padding:24px 16px}
+  .page{display:none}
+  .page.active{display:block}
+  h2{margin-bottom:16px;font-size:22px}
+  h2 span{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:.2s}
+  .card:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .card .desc{color:var(--muted);font-size:13px;margin-bottom:12px;line-height:1.7}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .meta b{color:var(--gold)}
+  .price-tag{margin-top:10px;font-size:13px}
+  .price-tag b{color:var(--green)}
+  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1206;border:none;padding:10px 20px;border-radius:9px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.green{background:var(--green);color:#06281a}
+  .btn.small{padding:6px 12px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:560px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:9px;font-size:14px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  .cost-preview{margin-top:14px;background:var(--card2);border-radius:9px;padding:12px;font-size:14px;display:flex;justify-content:space-between}
+  .cost-preview b{color:var(--gold);font-size:16px}
+  .msg{margin-top:12px;padding:11px 14px;border-radius:9px;font-size:13px;display:none}
+  .msg.ok{display:block;background:rgba(62,207,142,.12);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+  .msg.err{display:block;background:rgba(239,91,107,.12);color:var(--red);border:1px solid rgba(239,91,107,.3)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:13px}
+  th,td{padding:11px 13px;text-align:right;border-bottom:1px solid var(--border)}
+  th{background:var(--card2);color:var(--muted);font-weight:600}
+  tr:hover td{background:var(--card2)}
+  .badge{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700}
+  .badge.pending{background:rgba(245,184,61,.15);color:var(--gold)}
+  .badge.in_progress{background:rgba(91,157,245,.15);color:var(--blue)}
+  .badge.completed{background:rgba(62,207,142,.15);color:var(--green)}
+  .badge.cancelled{background:rgba(239,91,107,.15);color:var(--red)}
+  .hero{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:40px 30px;text-align:center;margin-bottom:26px}
+  .hero h1{font-size:28px;margin-bottom:10px}
+  .hero h1 span{color:var(--gold)}
+  .hero p{color:var(--muted);max-width:600px;margin:0 auto 18px;line-height:1.9}
+  .features{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:26px}
+  .feature{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+  .feature .ic{font-size:26px;margin-bottom:10px}
+  .feature h3{font-size:15px;margin-bottom:6px}
+  .feature p{color:var(--muted);font-size:12.5px;line-height:1.8}
+  .tx.plus{color:var(--green)}
+  .tx.minus{color:var(--red)}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted);font-size:13px;line-height:1.8}
+  .empty{text-align:center;color:var(--muted);padding:40px;background:var(--card);border:1px dashed var(--border);border-radius:14px}
+  @media(max-width:640px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">✨ مركز النمو<small>خدمات تفاعل بعملات افتراضية</small></div>
+  <nav id="nav"></nav>
+  <div id="coinBadge" class="coin-badge" style="display:none">🪙 <span id="coinVal">0</span></div>
+</header>
+
+<main>
+  <!-- الرئيسية -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <h1>نمّي قنواتك <span>بعملاتك</span></h1>
+      <p>منصة واحدة لإدارة خدمات التفاعل: تفاعلات منشورات القنوات، متابعين، مشاهدات والمزيد — كل ذلك مقابل عملات افتراضية تكسبها يوميًا أو تشتريها من الإدارة.</p>
+      <button class="btn" onclick="go('services')">تصفح الخدمات</button>
+      <button class="btn secondary" id="heroAuthBtn" onclick="go('auth')">إنشاء حساب</button>
+    </div>
+    <div class="features">
+      <div class="feature"><div class="ic">❤️</div><h3>تفاعلات القنوات</h3><p>أرسل آلاف التفاعلات على منشورات قنواتك مع اختيار نوع الأيموجي والكمية.</p></div>
+      <div class="feature"><div class="ic">👥</div><h3>متابعين ومشتركين</h3><p>زد عدد مشتركين قنواتك لبناء المصداقية والنمو.</p></div>
+      <div class="feature"><div class="ic">🪙</div><h3>محفظة العملات</h3><p>محفظة داخلية بعملات افتراضية وسجل معاملات كامل لكل حركة رصيد.</p></div>
+      <div class="feature"><div class="ic">📊</div><h3>متابعة الطلبات</h3><p>تتبع حالة كل طلب لحظة بلحظة: بانتظار المعالجة، قيد التنفيذ، مكتمل.</p></div>
+    </div>
+  </section>
+
+  <!-- الدخول -->
+  <section id="page-auth" class="page">
+    <h2>حسابي</h2>
+    <div class="toolbar">
+      <button class="btn secondary small active" id="tabLogin" onclick="switchAuth('login')">تسجيل الدخول</button>
+      <button class="btn secondary small" id="tabRegister" onclick="switchAuth('register')">حساب جديد</button>
+    </div>
+    <form onsubmit="doAuth(event)">
+      <label id="usernameLabel" style="display:none">اسم المستخدم</label>
+      <input id="usernameInput" style="display:none" placeholder="اسم المستخدم">
+      <label>البريد الإلكتروني أو اسم المستخدم</label>
+      <input id="emailInput" placeholder="you@example.com" autocomplete="username">
+      <label>كلمة المرور</label>
+      <input id="passwordInput" type="password" placeholder="••••••••" autocomplete="current-password">
+      <div style="margin-top:16px"><button class="btn" id="authBtn" style="width:100%">دخول</button></div>
+      <div id="authMsg" class="msg"></div>
+    </form>
+    <p class="muted" style="margin-top:14px">💡 الحساب الجديد يحصل على <b style="color:var(--gold)">400 عملة</b> مكافأة ترحيبية.</p>
+  </section>
+
+  <!-- الخدمات -->
+  <section id="page-services" class="page">
+    <h2>الخدمات المتاحة</h2>
+    <div id="servicesGrid" class="grid"></div>
+  </section>
+
+  <!-- طلب خدمة -->
+  <section id="page-order" class="page">
+    <h2>طلب خدمة</h2>
+    <form onsubmit="submitOrder(event)">
+      <label>الخدمة</label>
+      <select id="orderService" onchange="renderCost()"></select>
+      <label>الرابط</label>
+      <input id="orderLink" placeholder="https://...">
+      <label>الكمية</label>
+      <input id="orderQty" type="number" oninput="renderCost()">
+      <label id="emojiLabel" style="display:none">نوع التفاعل (الأيموجي)</label>
+      <input id="emojiInput" style="display:none" placeholder="مثال: ❤️">
+      <div class="cost-preview"><span>التكلفة الإجمالية</span><b id="costVal">0</b></div>
+      <div style="margin-top:16px"><button class="btn" style="width:100%">تأكيد الطلب</button></div>
+      <div id="orderMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <!-- طلباتي -->
+  <section id="page-orders" class="page">
+    <h2>طلباتي</h2>
+    <div id="ordersTable"></div>
+  </section>
+
+  <!-- المحفظة -->
+  <section id="page-wallet" class="page">
+    <h2>المحفظة والمعاملات</h2>
+    <p class="muted" style="margin-bottom:14px">لشحن الرصيد تواصل مع الإدارة أو استخدم زر الشحن السريع أدناه (يعتمد على موافقة الإدارة).</p>
+    <div id="txTable"></div>
+  </section>
+
+  <!-- الإدارة -->
+  <section id="page-admin" class="page">
+    <h2>لوحة <span>الإدارة</span></h2>
+    <div class="toolbar">
+      <button class="btn small secondary" onclick="adminLoad()">تحديث</button>
+    </div>
+    <h3 style="margin:14px 0 10px;font-size:16px">🪙 إضافة عملات لمستخدم</h3>
+    <form onsubmit="adminAddCoins(event)" style="max-width:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end">
+        <div><label>المستخدم</label><select id="adminUser"></select></div>
+        <div><label>العدد (سالب للخصم)</label><input id="adminCoins" type="number"></div>
+        <div><label>ملاحظة</label><input id="adminNote" placeholder="شحن رصيد"></div>
+        <button class="btn">تنفيذ</button>
+      </div>
+      <div id="adminCoinsMsg" class="msg"></div>
+    </form>
+    <h3 style="margin:20px 0 10px;font-size:16px">➕ إضافة / تعديل خدمة</h3>
+    <form onsubmit="adminSaveService(event)" style="max-width:none;padding:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <div><label>الاسم</label><input id="svcName"></div>
+        <div><label>الأيقونة</label><input id="svcEmoji" placeholder="⚡"></div>
+        <div><label>الفئة</label><input id="svcCategory" placeholder="واتساب"></div>
+        <div><label>تلميح الرابط</label><input id="svcHint" placeholder="رابط منشور القناة"></div>
+        <div><label>أدنى كمية</label><input id="svcMin" type="number" value="20"></div>
+        <div><label>أقصى كمية</label><input id="svcMax" type="number" value="10000"></div>
+        <div><label>سعر / 1000</label><input id="svcPrice" type="number" value="100"></div>
+        <div><label>معرّف الخدمة لدى المزوّد</label><input id="svcProviderId" placeholder="اختياري"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="svcEmojiFlag" style="width:auto"> تتطلب تحديد أيموجي</label>
+      <label>الوصف</label><textarea id="svcDesc" rows="2"></textarea>
+      <div style="margin-top:14px"><button class="btn">حفظ الخدمة</button></div>
+      <div id="svcMsg" class="msg"></div>
+    </form>
+    <h3 style="margin:20px 0 10px;font-size:16px">📦 الطلبات (تحديث الحالة)</h3>
+    <div id="adminOrders"></div>
+  </section>
+</main>
+
+<script>
+let me = null;
+let services = [];
+let authMode = 'login';
+let editingServiceId = null;
+
+const pages = {
+  home: 'الرئيسية',
+  services: 'الخدمات',
+  orders: 'طلباتي',
+  wallet: 'المحفظة',
+  auth: 'حسابي',
+  admin: 'الإدارة'
+};
+
+function nav() {
+  const el = document.getElementById('nav');
+  el.innerHTML = '';
+  Object.keys(pages).forEach(k => {
+    if (k === 'admin' && (!me || !me.isAdmin)) return;
+    if (k === 'orders' || k === 'wallet') { if (!me) return; }
+    if (k === 'auth' && me) return;
+    const b = document.createElement('button');
+    b.textContent = pages[k];
+    b.dataset.k = k;
+    b.onclick = () => go(k);
+    el.appendChild(b);
+  });
+}
+
+function go(k) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + k).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.k === k));
+  if (k === 'services') loadServices();
+  if (k === 'orders') loadOrders();
+  if (k === 'wallet') loadTx();
+  if (k === 'admin') adminLoad();
+  window.scrollTo(0, 0);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'خطأ غير متوقع');
+  return data;
+}
+
+async function refreshMe() {
+  const d = await api('/api/me');
+  me = d.user;
+  document.getElementById('coinBadge').style.display = me ? 'flex' : 'none';
+  if (me) document.getElementById('coinVal').textContent = me.coins;
+  document.getElementById('heroAuthBtn').textContent = me ? 'اطلب الآن' : 'إنشاء حساب';
+  nav();
+}
+
+function fmt(n){ return Number(n).toLocaleString('en-US'); }
+function dt(s){ return new Date(s).toLocaleString('ar-EG'); }
+const statusLabel = { pending:'بانتظار المعالجة', in_progress:'قيد التنفيذ', completed:'مكتمل', cancelled:'ملغي' };
+
+// ---------- الخدمات ----------
+async function loadServices() {
+  const d = await api('/api/services');
+  services = d.services;
+  document.getElementById('servicesGrid').innerHTML = services.map(s => `
+    <div class="card">
+      <h3>${s.emoji} ${s.name}</h3>
+      <div class="desc">${s.description || ''}</div>
+      <div class="meta"><span>أدنى: <b>${fmt(s.min)}</b></span><span>أقصى: <b>${fmt(s.max)}</b></span><span>الفئة: <b>${s.category}</b></span></div>
+      <div class="price-tag">السعر: <b>${fmt(s.pricePer1000)}</b> عملة / 1000</div>
+      <div style="margin-top:14px">
+        ${me ? `<button class="btn small" onclick="startOrder(${s.id})">اطلب الآن</button>` : `<button class="btn small secondary" onclick="go('auth')">سجّل للطلب</button>`}
+      </div>
+    </div>`).join('') || '<div class="empty">لا توجد خدمات بعد</div>';
+}
+
+function startOrder(id) {
+  if (!me) { go('auth'); return; }
+  const sel = document.getElementById('orderService');
+  sel.innerHTML = services.map(s => `<option value="${s.id}">${s.emoji} ${s.name} — ${fmt(s.pricePer1000)} عملة/1000</option>`).join('');
+  sel.value = id;
+  const s = services.find(x => x.id === id);
+  document.getElementById('orderLink').placeholder = s.linkHint || 'https://...';
+  document.getElementById('emojiLabel').style.display = s.needsEmoji ? 'block' : 'none';
+  document.getElementById('emojiInput').style.display = s.needsEmoji ? 'block' : 'none';
+  document.getElementById('orderQty').min = s.min;
+  document.getElementById('orderQty').max = s.max;
+  document.getElementById('orderQty').value = s.min;
+  go('order');
+  renderCost();
+}
+
+function renderCost() {
+  const id = Number(document.getElementById('orderService').value);
+  const s = services.find(x => x.id === id);
+  if (!s) { document.getElementById('costVal').textContent = '0'; return; }
+  const qty = Number(document.getElementById('orderQty').value) || 0;
+  document.getElementById('costVal').textContent = fmt(Math.ceil(qty / 1000 * s.pricePer1000)) + ' عملة';
+}
+
+async function submitOrder(e) {
+  e.preventDefault();
+  const msg = document.getElementById('orderMsg');
+  msg.className = 'msg';
+  try {
+    const d = await api('/api/orders', { method: 'POST', body: {
+      serviceId: document.getElementById('orderService').value,
+      link: document.getElementById('orderLink').value,
+      quantity: document.getElementById('orderQty').value,
+      emoji: document.getElementById('emojiInput').value
+    }});
+    me = d.user;
+    document.getElementById('coinVal').textContent = me.coins;
+    msg.className = 'msg ok';
+    msg.textContent = `✅ تم إنشاء الطلب #${d.order.id} بنجاح! الحالة: ${statusLabel[d.order.status]}`;
+    document.getElementById('orderLink').value = '';
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+}
+
+// ---------- الطلبات ----------
+async function loadOrders() {
+  const d = await api('/api/orders');
+  const rows = d.orders.map(o => `<tr>
+    <td>#${o.id}</td><td>${o.serviceName}</td>
+    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;direction:ltr">${o.link}</td>
+    <td>${fmt(o.quantity)}${o.emoji ? ' ' + o.emoji : ''}</td>
+    <td>${fmt(o.cost)}</td>
+    <td><span class="badge ${o.status}">${statusLabel[o.status]}</span></td>
+    <td>${dt(o.createdAt)}</td>
+  </tr>`).join('');
+  document.getElementById('ordersTable').innerHTML = rows
+    ? `<table><thead><tr><th>#</th><th>الخدمة</th><th>الرابط</th><th>الكمية</th><th>التكلفة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<div class="empty">لا توجد طلبات بعد — ابدأ من صفحة الخدمات</div>';
+}
+
+// ---------- المحفظة ----------
+async function loadTx() {
+  const d = await api('/api/transactions');
+  const rows = d.transactions.map(t => `<tr>
+    <td>#${t.id}</td><td>${t.note || t.type}</td>
+    <td class="tx ${t.amount >= 0 ? 'plus' : 'minus'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
+    <td>${fmt(t.balanceAfter)}</td><td>${dt(t.createdAt)}</td>
+  </tr>`).join('');
+  document.getElementById('txTable').innerHTML = rows
+    ? `<table><thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>الرصيد بعد</th><th>التاريخ</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<div class="empty">لا توجد معاملات بعد</div>';
+}
+
+// ---------- الدخول ----------
+function switchAuth(m) {
+  authMode = m;
+  const isReg = m === 'register';
+  document.getElementById('tabLogin').classList.toggle('active', !isReg);
+  document.getElementById('tabRegister').classList.toggle('active', isReg);
+  document.getElementById('usernameLabel').style.display = isReg ? 'block' : 'none';
+  document.getElementById('usernameInput').style.display = isReg ? 'block' : 'none';
+  document.getElementById('emailInput').placeholder = isReg ? 'البريد الإلكتروني' : 'البريد الإلكتروني أو اسم المستخدم';
+  document.getElementById('authBtn').textContent = isReg ? 'إنشاء الحساب' : 'دخول';
+}
+
+async function doAuth(e) {
+  e.preventDefault();
+  const msg = document.getElementById('authMsg');
+  msg.className = 'msg';
+  try {
+    const body = { email: document.getElementById('emailInput').value, password: document.getElementById('passwordInput').value };
+    if (authMode === 'register') body.username = document.getElementById('usernameInput').value;
+    const d = await api('/api/' + authMode, { method: 'POST', body });
+    me = d.user;
+    await refreshMe();
+    msg.className = 'msg ok';
+    msg.textContent = 'مرحبًا ' + me.username + '!';
+    setTimeout(() => go('services'), 600);
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+}
+
+// ---------- الإدارة ----------
+async function adminLoad() {
+  const [u, o] = await Promise.all([api('/api/admin/users'), api('/api/admin/orders')]);
+  document.getElementById('adminUser').innerHTML = u.users.map(x => `<option value="${x.id}">${x.username} (${x.email}) — ${fmt(x.coins)}</option>`).join('');
+  document.getElementById('adminOrders').innerHTML = o.orders.length ? `<table><thead><tr><th>#</th><th>المستخدم</th><th>الخدمة</th><th>الرابط</th><th>الكمية</th><th>الحالة</th><th>تحديث</th></tr></thead><tbody>${
+    o.orders.map(x => `<tr>
+      <td>#${x.id}</td><td>#${x.userId}</td><td>${x.serviceName}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;direction:ltr">${x.link}</td>
+      <td>${fmt(x.quantity)}</td>
+      <td><span class="badge ${x.status}">${statusLabel[x.status]}</span></td>
+      <td>
+        <select onchange="setOrderStatus(${x.id}, this.value)" style="width:auto;padding:6px">
+          <option value="pending">بانتظار المعالجة</option>
+          <option value="in_progress">قيد التنفيذ</option>
+          <option value="completed">مكتمل</option>
+          <option value="cancelled">ملغي (إرجاع عملات)</option>
+        </select>
+      </td>
+    </tr>`).join('')
+  }</tbody></table>` : '<div class="empty">لا توجد طلبات</div>';
+  // ضبط حالات السيليكت
+  document.querySelectorAll('#adminOrders select').forEach(sel => {
+    const id = sel.getAttribute('onchange').match(/\d+/)[0];
+    const ord = o.orders.find(x => x.id === Number(id));
+    if (ord) sel.value = ord.status;
+  });
+  // تعبئة نموذج الخدمات إن كنا نعدّل
+  if (!editingServiceId) return;
+}
+
+async function adminAddCoins(e) {
+  e.preventDefault();
+  const msg = document.getElementById('adminCoinsMsg');
+  msg.className = 'msg';
+  try {
+    const d = await api('/api/admin/coins', { method: 'POST', body: {
+      userId: document.getElementById('adminUser').value,
+      coins: document.getElementById('adminCoins').value,
+      note: document.getElementById('adminNote').value
+    }});
+    msg.className = 'msg ok';
+    msg.textContent = `تم! رصيد ${d.user.username} الآن ${fmt(d.user.coins)} عملة`;
+    adminLoad();
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+}
+
+async function adminSaveService(e) {
+  e.preventDefault();
+  const msg = document.getElementById('svcMsg');
+  msg.className = 'msg';
+  const body = {
+    name: document.getElementById('svcName').value,
+    emoji: document.getElementById('svcEmoji').value || '⚡',
+    category: document.getElementById('svcCategory').value,
+    linkHint: document.getElementById('svcHint').value,
+    min: document.getElementById('svcMin').value,
+    max: document.getElementById('svcMax').value,
+    pricePer1000: document.getElementById('svcPrice').value,
+    providerServiceId: document.getElementById('svcProviderId').value,
+    needsEmoji: document.getElementById('svcEmojiFlag').checked,
+    description: document.getElementById('svcDesc').value
+  };
+  try {
+    if (editingServiceId) await api('/api/admin/services/' + editingServiceId, { method: 'PUT', body });
+    else await api('/api/admin/services', { method: 'POST', body });
+    msg.className = 'msg ok';
+    msg.textContent = 'تم حفظ الخدمة ✅';
+    editingServiceId = null;
+    loadServices();
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+}
+
+async function setOrderStatus(id, status) {
+  try {
+    await api('/api/admin/orders/' + id + '/status', { method: 'POST', body: { status } });
+    adminLoad();
+  } catch (err) { alert(err.message); adminLoad(); }
+}
+
+// تشغيل
+refreshMe().catch(() => {});
+loadServices().catch(() => {});
+</script>
+</body>
+</html>

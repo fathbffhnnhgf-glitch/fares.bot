@@ -1,0 +1,35 @@
+# نسخة قابلة للتوسّع: worker + worker2 على نفس الملف (منافذ مختلفة وأسماء عقد مختلفة)
+services:
+  worker:
+    build: .
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    env_file: .env.worker
+    environment:
+      NODE_TYPE: worker
+      NODE_ID: ${NODE_ID:-worker-1}
+      DATA_DIR: /app/data
+      CLUSTER_HOST: 0.0.0.0
+      CLUSTER_PORT: 3101
+    ports:
+      - "${CLUSTER_BIND:-0.0.0.0}:3101:3101"
+    volumes:
+      - worker-data:/app/data
+    mem_limit: 150m
+    cpus: 1.0
+    logging:
+      driver: local
+      options:
+        max-size: "2m"
+        max-file: "2"
+    healthcheck:
+      # فحص الصحة الداخلي (يتطلب CLUSTER_SECRET داخل الحاوية)
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3101/internal/cluster/health',{headers:{authorization:'Bearer '+process.env.CLUSTER_SECRET}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  worker-data:
