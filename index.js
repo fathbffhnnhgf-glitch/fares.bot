@@ -10,6 +10,7 @@ import { installQuietConsole, isBenignError, quietStats } from './utils_quiet-co
 import { FederatedSessionManager } from './cluster_federation.js';
 import { startWorkerService } from './cluster_worker-service.js';
 import { startForwardWatcher } from './wa_forward-engine.js';
+import { restorePersistentState } from './supabase_state.js';
 import './wa_commands_index.js';
 
 /** يُسنَد داخل main ويُستخدم في كل مسارات الخروج/الانهيار */
@@ -33,6 +34,8 @@ async function main() {
   const missing = assertConfig();
   if (missing.length) throw new Error(`متغيرات ناقصة/غير صالحة: ${missing.join(', ')}`);
 
+  // Render Free يملك نظام ملفات مؤقتاً؛ استعد النسخة الخارجية قبل قراءة db والجلسات.
+  try { await restorePersistentState(); } catch (e) { logger.warn('persistence', `تعذّرت استعادة Supabase: ${e.message}`); }
   releaseLock = acquireLock();
   process.once('exit', releaseLock);
   db.get(); // يهيّئ مجلد البيانات المحلي ويقرأ قاعدة العقدة

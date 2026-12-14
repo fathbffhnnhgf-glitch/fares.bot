@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
 import logger from './utils_logger.js';
+import { syncDbFile } from './supabase_state.js';
 
 const DEFAULTS = () => ({
   meta: { createdAt: Date.now(), schema: 1, version: config.version },
@@ -101,6 +102,7 @@ export function flush({ strict = false } = {}) {
     const tmp = `${config.dbFile}.tmp`;
     await fs.promises.writeFile(tmp, JSON.stringify(d), 'utf8');
     await fs.promises.rename(tmp, config.dbFile);
+    void syncDbFile(config.dbFile);
   });
   writeQueue = current.catch((e) => { logger.error('db', `write failed: ${e.message}`); });
   return strict ? current : writeQueue;

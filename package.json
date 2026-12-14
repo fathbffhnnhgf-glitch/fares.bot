@@ -9,7 +9,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "start": "node --max-old-space-size=384 index.js",
+    "start": "bash start.sh",
     "start:boot": "bash start.sh",
     "unlock": "node scripts/clear-lock.js",
     "selfcheck": "node scripts/selfcheck.js",

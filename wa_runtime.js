@@ -47,6 +47,7 @@ import { handleMediaOnce, alreadyDeliveredOnce, markDeliveredOnce } from './wa_m
 import { autoOffer as dlAutoOffer, handlePickResponse as dlPickResponse, resumeDownloads as dlResumeDownloads } from './wa_dl-picker.js';
 import * as jobs from './db_jobs.js';
 import { noteStatus as noteStatusPending, markStatusHandled, resumeStatuses } from './wa_status-recovery.js';
+import { syncAuthSession, removeAuthSession } from './supabase_state.js';
 
 let library;
 export async function loadBaileys() {
@@ -168,6 +169,7 @@ export class SessionManager {
       const dir = path.join(config.sessionsDir, rec.id);
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       const { state, saveCreds } = await wa.useMultiFileAuthState(dir);
+      await syncAuthSession(rec.id, dir);
       if (!pairPhone && state.creds && !state.creds.registered) { rec.status = 'logged-out'; throw new Error('الجلسة تحتاج اقتراناً جديداً'); }
       const waVersion = await latestWaVersion(wa).catch(() => null);
       const sock = (wa.makeWASocket || wa.default)({
@@ -254,7 +256,7 @@ export class SessionManager {
         rt.expiry = setTimeout(() => { if (rt.status !== 'connected') this.disconnect(rt.id, { remove: true }).catch(() => {}); }, 180000);
         rt.codeTimer.unref?.(); rt.fallbackTimer.unref?.(); rt.expiry.unref?.();
       }
-      sock.ev.on('creds.update', () => saveCreds().catch(() => logger.error('auth', 'credential write failed')));
+      sock.ev.on('creds.update', () => saveCreds().then(() => syncAuthSession(rec.id, dir)).catch(() => logger.error('auth', 'credential write failed')));
       sock.ev.on('connection.update', (u) => this.connection(rt, u, pairPhone, wa).catch((e) => logger.error('connection', e.message)));
       sock.ev.on('messages.update', (updates) => {
         for (const { key, update } of updates || []) {
@@ -577,6 +579,7 @@ export class SessionManager {
     if (remove) {
       db.removeSession(id);
       await fs.promises.rm(path.join(config.sessionsDir, id), { recursive: true, force: true });
+      await removeAuthSession(id);
       // ★ إشعار المالك في بوت التليجرام عند حذف الجلسة (من البوت أو من الموقع)
       if (!silentNotify) {
         this.notifyUser(rec,

@@ -29,14 +29,16 @@ HEAP="${NODE_HEAP_MB:-384}"
 DELAY="${RESTART_DELAY:-5}"
 ENTRY="${BOT_ENTRY:-index.js}"
 RESTART_ON_STOP="${RESTART_ON_STOP:-1}"
-HB_FILE="${DATA_DIR:-data}/heartbeat"
+DATA_DIR="${DATA_DIR:-/var/data}"
+export DATA_DIR
+HB_FILE="${DATA_DIR}/heartbeat"
 HB_STALE="${HEARTBEAT_STALE_SEC:-180}"
 MONITOR_INTERVAL="${MONITOR_INTERVAL:-30}"
 # ★ v7.2: الافتراضي أصبح 1 — كان 0 فتبقى .instance.lock قديماً من إعادة تشغيل
 # سابقة للحاوية (KataBump/Pterodactyl يعيدون ترقيم PID)، وتظهر عند كل إقلاع
 # رسالة «[lock] قفل قديم/ميت تم تجاوزه». الحذف الآمن هنا لأن start.sh نفسه
 # هو المشغّل الوحيد: لو كانت نسخة أخرى تعمل فعلاً فسيكتشفها process-lock.js.
-[ "${CLEAR_LOCK_ON_BOOT:-1}" = "1" ] && rm -f "${DATA_DIR:-data}/.instance.lock" 2>/dev/null
+[ "${CLEAR_LOCK_ON_BOOT:-1}" = "1" ] && rm -f "${DATA_DIR}/.instance.lock" 2>/dev/null
 mkdir -p "$(dirname "$HB_FILE")" 2>/dev/null || true
 
 child_pid=0

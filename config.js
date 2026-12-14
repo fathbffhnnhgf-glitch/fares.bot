@@ -35,7 +35,9 @@ const workerNodes = String(env.WORKER_NODES || '').split(',').map((entry) => {
 }).filter(Boolean);
 const nodeType = String(env.NODE_TYPE || 'master').toLowerCase();
 const nodeId = String(env.NODE_ID || (nodeType === 'worker' ? 'worker-1' : 'master')).trim();
-const dataDir = path.resolve(ROOT, env.DATA_DIR || 'data');
+// Render Native Node يستخدم نظام ملفات مؤقتاً خارج القرص المربوط.
+// يجب أن يكون القرص الدائم مركباً على /var/data؛ ويمكن override عبر DATA_DIR.
+const dataDir = path.resolve(env.DATA_DIR || '/var/data');
 
 export const config = {
   nodeType,
