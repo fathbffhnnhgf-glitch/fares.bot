@@ -178,7 +178,9 @@ function missingRoute(name) {
 
 export async function startWeb(manager) {
   seedOwnerPassword();
-  const port = Number(process.env.WEB_PORT || 3000);
+  // Render يمرر PORT تلقائياً للخدمات من نوع Web Service.
+  // WEB_PORT يبقى أولوية للتوافق مع التشغيل المحلي والكلاستر.
+  const port = Number(process.env.WEB_PORT || process.env.PORT || 3000);
   const host = process.env.WEB_HOST || '0.0.0.0';
   let lastDl = null; // آخر ملف مُنزَّل عبر الموقع (للاختبار)
 

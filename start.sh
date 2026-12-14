@@ -36,7 +36,7 @@ MONITOR_INTERVAL="${MONITOR_INTERVAL:-30}"
 # سابقة للحاوية (KataBump/Pterodactyl يعيدون ترقيم PID)، وتظهر عند كل إقلاع
 # رسالة «[lock] قفل قديم/ميت تم تجاوزه». الحذف الآمن هنا لأن start.sh نفسه
 # هو المشغّل الوحيد: لو كانت نسخة أخرى تعمل فعلاً فسيكتشفها process-lock.js.
-[ "${CLEAR_LOCK_ON_BOOT:-1}" = "1" ] && rm -f data/.instance.lock 2>/dev/null
+[ "${CLEAR_LOCK_ON_BOOT:-1}" = "1" ] && rm -f "${DATA_DIR:-data}/.instance.lock" 2>/dev/null
 mkdir -p "$(dirname "$HB_FILE")" 2>/dev/null || true
 
 child_pid=0
